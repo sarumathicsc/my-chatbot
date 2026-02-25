@@ -1,0 +1,651 @@
+Index · HTML
+Copy
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaMind AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080a0f;--s1:#0e1018;--s2:#141720;--s3:#1c2030;--s4:#242840;
+  --bdr:rgba(255,255,255,0.06);--bdr2:rgba(255,255,255,0.11);
+  --txt:#dde1f0;--muted:#4e5470;--sub:#8890b0;
+  --blue:#4f8eff;--indigo:#6366f1;--violet:#8b5cf6;
+  --green:#10d9a0;--red:#f87171;--amber:#fbbf24;
+  --g:linear-gradient(135deg,#4f8eff,#8b5cf6);
+  --g2:linear-gradient(135deg,#6366f1,#a78bfa);
+  --glow:rgba(99,102,241,0.2);
+  --sw:272px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Plus Jakarta Sans',sans-serif;color:var(--txt);display:flex;font-size:14.5px;}
+
+/* noise overlay */
+body::after{content:'';position:fixed;inset:0;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:999;}
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+.sb{width:var(--sw);background:var(--s1);border-right:1px solid var(--bdr);display:flex;flex-direction:column;}
+
+.sb-head{padding:20px 16px 14px;border-bottom:1px solid var(--bdr);}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:16px;}
+.brand-icon{
+  width:40px;height:40px;border-radius:13px;flex-shrink:0;
+  background:var(--g);display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:0 0 30px var(--glow);
+}
+.brand-name{
+  font-family:'Instrument Serif',serif;font-size:1.3rem;
+  background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.brand-ver{
+  margin-left:auto;font-size:9px;padding:3px 8px;border-radius:20px;
+  background:rgba(139,92,246,0.15);color:var(--violet);border:1px solid rgba(139,92,246,0.25);
+  letter-spacing:.5px;font-weight:600;
+}
+
+.nb{
+  width:100%;padding:11px 14px;border-radius:12px;cursor:pointer;
+  background:rgba(99,102,241,0.09);border:1px solid rgba(99,102,241,0.2);
+  color:#a5b4fc;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;
+}
+.nb:hover{background:rgba(99,102,241,0.18);box-shadow:0 0 24px var(--glow);}
+
+.sb-lbl{padding:14px 16px 6px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.hlist{flex:1;overflow-y:auto;padding:0 8px 8px;}
+.hlist::-webkit-scrollbar{width:3px;}
+.hlist::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px;}
+.hi{padding:10px 11px;border-radius:10px;display:flex;align-items:center;gap:9px;cursor:pointer;
+  color:var(--muted);font-size:13px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .15s;}
+.hi:hover{background:var(--s2);color:var(--txt);}
+.hi.on{background:rgba(99,102,241,0.12);color:#a5b4fc;}
+
+/* model info card */
+.model-card{
+  margin:8px 12px;padding:12px 14px;border-radius:12px;
+  background:var(--s2);border:1px solid var(--bdr);
+}
+.mc-row{display:flex;align-items:center;gap:9px;margin-bottom:6px;}
+.mc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.mc-dot.ok{background:var(--green);box-shadow:0 0 8px var(--green);}
+.mc-dot.warn{background:var(--amber);box-shadow:0 0 8px var(--amber);animation:blink 1.5s infinite;}
+.mc-dot.err{background:var(--red);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.mc-label{font-size:12px;font-weight:600;color:var(--txt);}
+.mc-model{font-size:11px;color:var(--muted);}
+.mc-tip{font-size:11px;color:var(--amber);line-height:1.5;}
+
+.sb-foot{padding:14px 16px;border-top:1px solid var(--bdr);display:flex;align-items:center;gap:10px;}
+.uav{width:34px;height:34px;border-radius:50%;background:var(--g2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.uname{font-size:13px;font-weight:600;}
+.uplan{font-size:11px;color:var(--muted);}
+
+/* ── MAIN ────────────────────────────────────────── */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+
+.topbar{
+  padding:12px 24px;border-bottom:1px solid var(--bdr);
+  background:rgba(8,10,15,.9);backdrop-filter:blur(24px);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.mpill{display:flex;align-items:center;gap:9px;padding:8px 16px;background:var(--s2);border:1px solid var(--bdr);border-radius:30px;cursor:pointer;transition:all .2s;}
+.mpill:hover{border-color:var(--bdr2);}
+.mring{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.mring.ok{background:var(--green);box-shadow:0 0 8px var(--green);}
+.mring.warn{background:var(--amber);box-shadow:0 0 8px var(--amber);animation:blink 1.5s infinite;}
+.mring.err{background:var(--red);}
+.mname{font-size:13px;font-weight:600;}
+.tbar-actions{display:flex;gap:8px;}
+.ib{width:36px;height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--bdr);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;}
+.ib:hover{color:var(--txt);border-color:var(--bdr2);}
+
+/* ── WELCOME ──────────────────────────────────────── */
+.wscreen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;animation:fu .5s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.worb{
+  width:96px;height:96px;border-radius:28px;background:var(--g);
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+  margin-bottom:32px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 80px var(--glow),0 28px 60px rgba(0,0,0,.6);
+  animation:wfl 4.5s ease-in-out infinite;
+}
+@keyframes wfl{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.wtit{
+  font-family:'Instrument Serif',serif;font-size:2.6rem;margin-bottom:14px;letter-spacing:-.5px;
+  background:linear-gradient(135deg,#fff 20%,#a5b4fc 60%,#8b5cf6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.wsub{color:var(--sub);font-size:15px;max-width:500px;line-height:1.75;margin-bottom:48px;}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:660px;}
+.sc{
+  padding:20px 20px;border-radius:18px;text-align:left;
+  background:var(--s2);border:1px solid var(--bdr);cursor:pointer;transition:all .25s;
+  position:relative;overflow:hidden;
+}
+.sc::before{content:'';position:absolute;inset:0;background:var(--g);opacity:0;transition:opacity .25s;}
+.sc:hover{border-color:rgba(99,102,241,.45);transform:translateY(-3px);box-shadow:0 12px 40px rgba(99,102,241,.15);}
+.sc:hover::before{opacity:.04;}
+.sc-em{font-size:26px;margin-bottom:13px;position:relative;}
+.sc-t{font-size:13.5px;font-weight:700;color:var(--txt);margin-bottom:5px;position:relative;}
+.sc-s{font-size:12px;color:var(--muted);line-height:1.5;position:relative;}
+
+/* ── MESSAGES ─────────────────────────────────────── */
+.msgs{flex:1;overflow-y:auto;padding:32px 0 12px;scroll-behavior:smooth;}
+.msgs::-webkit-scrollbar{width:4px;}
+.msgs::-webkit-scrollbar-thumb{background:var(--s3);border-radius:4px;}
+
+.mrow{max-width:840px;margin:0 auto 28px;padding:0 32px;animation:fu .3s ease;}
+
+.mhd{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.mav{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.mav.u{background:var(--s3);border:1px solid var(--bdr2);}
+.mav.a{background:var(--g);}
+.mwho{font-size:13px;font-weight:700;}
+.mts{font-size:11px;color:var(--muted);margin-left:auto;}
+
+.mbody{padding-left:40px;line-height:1.85;color:var(--txt);font-size:15px;}
+.mbody.ub{
+  background:var(--s2);border:1px solid var(--bdr);
+  border-radius:4px 18px 18px 18px;padding:14px 20px;
+  font-size:14.5px;
+}
+.mbody p{margin-bottom:12px;}
+.mbody p:last-child{margin-bottom:0;}
+.mbody strong{color:#fff;font-weight:700;}
+.mbody em{color:#a5b4fc;font-style:italic;}
+
+/* code blocks */
+.mbody code{
+  background:rgba(79,142,255,.1);border:1px solid rgba(79,142,255,.2);
+  padding:2px 8px;border-radius:6px;font-family:'Fira Code',monospace;font-size:13px;color:#93c5fd;
+}
+.mbody pre{
+  background:#05070d;border:1px solid rgba(255,255,255,.07);border-radius:14px;
+  padding:20px;overflow-x:auto;margin:16px 0;font-size:13px;
+  font-family:'Fira Code',monospace;line-height:1.75;color:#c9d1d9;
+  position:relative;
+}
+.mbody pre::before{
+  content:'code';position:absolute;top:10px;right:14px;
+  font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:'Plus Jakarta Sans',sans-serif;
+}
+
+/* lists */
+.mbody ul,.mbody ol{padding-left:20px;margin:10px 0;}
+.mbody li{margin-bottom:6px;}
+
+/* file chip in message */
+.fchip{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--s3);border:1px solid var(--bdr2);
+  border-radius:10px;padding:9px 13px;margin-bottom:10px;
+}
+.fchip-n{font-size:12px;font-weight:600;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fchip-s{font-size:11px;color:var(--muted);}
+
+/* action buttons */
+.macts{padding-left:40px;margin-top:8px;display:flex;gap:6px;opacity:0;transition:opacity .2s;}
+.mrow:hover .macts{opacity:1;}
+.ab{
+  padding:4px 12px;font-size:11px;border-radius:7px;
+  border:1px solid var(--bdr);background:transparent;color:var(--muted);
+  cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:500;transition:all .15s;
+}
+.ab:hover{background:var(--s2);color:var(--txt);}
+.ab.good{color:var(--green);border-color:rgba(16,217,160,.25);}
+.ab.bad{color:var(--red);border-color:rgba(248,113,113,.25);}
+
+/* ── TYPING ────────────────────────────────────────── */
+.tyrow{max-width:840px;margin:0 auto 10px;padding:0 32px;display:none;}
+.tyrow.on{display:block;}
+.tyhd{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.tydots{padding-left:40px;display:flex;gap:5px;align-items:center;height:22px;}
+.tydots span{width:7px;height:7px;border-radius:50%;background:var(--indigo);animation:tyd 1.3s ease infinite;}
+.tydots span:nth-child(2){animation-delay:.2s;}
+.tydots span:nth-child(3){animation-delay:.4s;}
+@keyframes tyd{0%,60%,100%{transform:translateY(0);opacity:.25}30%{transform:translateY(-8px);opacity:1}}
+
+/* ── VOICE BANNER ──────────────────────────────────── */
+.vban{
+  display:none;padding:10px 32px;background:rgba(248,113,113,.05);
+  border-top:1px solid rgba(248,113,113,.12);
+  align-items:center;gap:12px;flex-shrink:0;
+}
+.vban.on{display:flex;}
+.vrec{width:9px;height:9px;border-radius:50%;background:var(--red);animation:vrp 1s ease infinite;}
+@keyframes vrp{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+.vtxt{font-size:13px;color:var(--red);font-weight:600;}
+.vstop{margin-left:auto;padding:5px 14px;border-radius:8px;border:1px solid rgba(248,113,113,.3);
+  background:transparent;color:var(--red);cursor:pointer;font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:600;transition:all .2s;}
+.vstop:hover{background:rgba(248,113,113,.1);}
+
+/* ── INPUT ─────────────────────────────────────────── */
+.inzone{padding:10px 24px 22px;flex-shrink:0;}
+.inbox{
+  max-width:840px;margin:0 auto;
+  background:var(--s1);border:1px solid var(--bdr);border-radius:22px;
+  overflow:hidden;transition:border-color .25s,box-shadow .25s;
+}
+.inbox:focus-within{border-color:rgba(99,102,241,.4);box-shadow:0 0 0 3px rgba(99,102,241,.08),0 8px 32px rgba(0,0,0,.3);}
+
+.achips{padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:7px;}
+.achip{display:flex;align-items:center;gap:7px;background:var(--s3);border:1px solid var(--bdr2);border-radius:9px;padding:6px 11px;font-size:12px;color:var(--txt);max-width:240px;}
+.achip span.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;}
+.achip span.s{color:var(--muted);flex-shrink:0;}
+.ax{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0;margin-left:2px;flex-shrink:0;transition:color .15s;}
+.ax:hover{color:var(--red);}
+
+.inrow{display:flex;align-items:flex-end;gap:10px;padding:14px 16px 10px;}
+#mi{flex:1;background:transparent;border:none;outline:none;color:var(--txt);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;resize:none;line-height:1.6;max-height:180px;min-height:26px;}
+#mi::placeholder{color:var(--muted);}
+
+.sbtn{
+  width:40px;height:40px;border-radius:13px;flex-shrink:0;
+  background:var(--g);border:none;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  transition:all .2s;opacity:.3;
+}
+.sbtn.on{opacity:1;box-shadow:0 6px 24px var(--glow);}
+.sbtn.on:hover{transform:scale(1.08);}
+
+.inftr{display:flex;align-items:center;gap:7px;padding:8px 16px 14px;border-top:1px solid var(--bdr);}
+.tbtn{
+  padding:7px 14px;border-radius:9px;border:1px solid var(--bdr);background:transparent;
+  color:var(--muted);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;
+  font-weight:600;display:flex;align-items:center;gap:7px;transition:all .2s;
+}
+.tbtn:hover{background:var(--s2);color:var(--txt);border-color:var(--bdr2);}
+.tbtn.rec{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.3);color:var(--red);}
+.hint{margin-left:auto;font-size:11px;color:var(--muted);}
+#fi{display:none;}
+
+/* ── TOAST ─────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  background:var(--s3);border:1px solid var(--bdr2);color:var(--txt);
+  padding:10px 22px;border-radius:12px;font-size:13px;font-weight:500;
+  z-index:9999;pointer-events:none;opacity:0;transition:opacity .3s;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);white-space:nowrap;
+}
+.toast.on{opacity:1;}
+
+@media(max-width:720px){
+  .sb{display:none;}
+  .sgrid{grid-template-columns:1fr;}
+  .mrow,.tyrow{padding:0 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-head">
+    <div class="brand">
+      <div class="brand-icon">✦</div>
+      <span class="brand-name">NovaMind</span>
+      <span class="brand-ver">v2.0</span>
+    </div>
+    <button class="nb" onclick="newChat()">＋ &nbsp;New Chat</button>
+  </div>
+
+  <div class="sb-lbl">History</div>
+  <div class="hlist" id="hlist">
+    <div class="hi on"><span>💬</span><span>New Conversation</span></div>
+  </div>
+
+  <div class="model-card">
+    <div class="mc-row">
+      <div class="mc-dot warn" id="mcdot"></div>
+      <div>
+        <div class="mc-label" id="mclabel">Checking...</div>
+        <div class="mc-model" id="mcmodel">LLaMA 3 via Groq</div>
+      </div>
+    </div>
+    <div class="mc-tip" id="mctip" style="display:none">
+      ⚠ Add your free Groq API key in backend.py to enable real AI answers.
+    </div>
+  </div>
+
+  <div class="sb-foot">
+    <div class="uav">👤</div>
+    <div><div class="uname">You</div><div class="uplan">Free Plan</div></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">
+    <div class="mpill">
+      <div class="mring warn" id="mring"></div>
+      <span class="mname" id="mname">LLaMA 3 70B</span>
+      <span style="color:var(--muted);font-size:10px;margin-left:2px">▾</span>
+    </div>
+    <div class="tbar-actions">
+      <button class="ib" title="New chat" onclick="newChat()">🗑</button>
+      <button class="ib" title="Settings">⚙</button>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+
+    <!-- WELCOME -->
+    <div class="wscreen" id="ws">
+      <div class="worb">✦</div>
+      <div class="wtit">Hello, I'm NovaMind</div>
+      <div class="wsub">Powered by LLaMA 3 70B — a state-of-the-art AI. Ask me anything accurately.</div>
+      <div class="sgrid">
+        <div class="sc" onclick="qs('What is Java programming language? Explain in detail.')">
+          <div class="sc-em">☕</div>
+          <div class="sc-t">What is Java?</div>
+          <div class="sc-s">Get a proper, accurate explanation</div>
+        </div>
+        <div class="sc" onclick="qs('Write a Python function to sort a list of numbers using bubble sort')">
+          <div class="sc-em">🐍</div>
+          <div class="sc-t">Write Python code</div>
+          <div class="sc-s">Bubble sort with full explanation</div>
+        </div>
+        <div class="sc" onclick="qs('Explain how transformer models work in AI')">
+          <div class="sc-em">🤖</div>
+          <div class="sc-t">How Transformers work</div>
+          <div class="sc-s">The AI architecture powering me</div>
+        </div>
+        <div class="sc" onclick="qs('What is the difference between SQL and NoSQL databases?')">
+          <div class="sc-em">🗄️</div>
+          <div class="sc-t">SQL vs NoSQL</div>
+          <div class="sc-s">Database comparison explained clearly</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="msgs" id="msgs" style="display:none;"></div>
+
+    <!-- TYPING -->
+    <div class="tyrow" id="ty">
+      <div class="tyhd"><div class="mav a">✦</div><span class="mwho">NovaMind</span></div>
+      <div class="tydots"><span></span><span></span><span></span></div>
+    </div>
+
+  </div>
+
+  <!-- VOICE BANNER -->
+  <div class="vban" id="vb">
+    <div class="vrec"></div>
+    <span class="vtxt" id="vtxt">Listening… speak now</span>
+    <button class="vstop" onclick="stopVoice()">■ Stop</button>
+  </div>
+
+  <!-- INPUT -->
+  <div class="inzone">
+    <div class="inbox">
+      <div class="achips" id="achips"></div>
+      <div class="inrow">
+        <textarea id="mi" rows="1" placeholder="Ask me anything…"
+          oninput="onIn(this)" onkeydown="onKey(event)"></textarea>
+        <button class="sbtn" id="sb" onclick="send()">▲</button>
+      </div>
+      <div class="inftr">
+        <button class="tbtn" onclick="document.getElementById('fi').click()">📎 Attach</button>
+        <button class="tbtn" id="vbtn" onclick="toggleVoice()">🎤 Voice</button>
+        <input type="file" id="fi" multiple onchange="onFiles(this)">
+        <span class="hint">Enter to send · Shift+Enter newline</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+let atts=[], isRec=false, recog=null, sid='s'+Date.now(), msgCount=0;
+
+// ── STARTUP ────────────────────────────────────────────────
+async function checkStatus(){
+  try{
+    const d=await(await fetch('/status')).json();
+    const ok=d.ai_ready;
+    // ring
+    document.getElementById('mring').className='mring '+(ok?'ok':'warn');
+    document.getElementById('mname').textContent=ok?'LLaMA 3 70B':'Setup needed';
+    // card
+    document.getElementById('mcdot').className='mc-dot '+(ok?'ok':'warn');
+    document.getElementById('mclabel').textContent=ok?'AI Ready — LLaMA 3':'API Key Needed';
+    document.getElementById('mctip').style.display=ok?'none':'block';
+  }catch(e){
+    document.getElementById('mring').className='mring err';
+    document.getElementById('mcdot').className='mc-dot err';
+    document.getElementById('mclabel').textContent='Server offline';
+    document.getElementById('mctip').textContent='Run: python backend.py';
+    document.getElementById('mctip').style.display='block';
+  }
+}
+checkStatus();
+setInterval(checkStatus,12000);
+
+// ── UTILS ──────────────────────────────────────────────────
+function toast(msg,ms=3200){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),ms);
+}
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function fmtSz(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB';}
+function scrollEnd(){const m=document.getElementById('msgs');setTimeout(()=>m.scrollTop=m.scrollHeight,60);}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// markdown-ish formatter
+function fmt(raw){
+  let t=raw;
+  // fenced code blocks
+  t=t.replace(/```(\w*)\n?([\s\S]*?)```/g,'<pre><code>$2</code></pre>');
+  // inline code
+  t=t.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  // bold
+  t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  // italic
+  t=t.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  // numbered list
+  t=t.replace(/^\d+\. (.+)$/gm,'<li>$1</li>');
+  t=t.replace(/(<li>.*<\/li>\n?)+/g,'<ol>$&</ol>');
+  // bullet list
+  t=t.replace(/^[-•] (.+)$/gm,'<li>$1</li>');
+  t=t.replace(/(<li>.*<\/li>\n?)+/g,(m)=>m.includes('<ol>')?m:'<ul>'+m+'</ul>');
+  // newlines to paragraphs
+  const parts=t.split(/\n\n+/);
+  return parts.map(p=>{
+    p=p.replace(/\n/g,'<br>');
+    if(p.startsWith('<pre>')||p.startsWith('<ol>')||p.startsWith('<ul>')) return p;
+    return '<p>'+p+'</p>';
+  }).join('');
+}
+
+// ── INPUT ──────────────────────────────────────────────────
+function onIn(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,180)+'px';
+  document.getElementById('sb').classList.toggle('on',el.value.trim().length>0||atts.length>0);
+}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+
+// ── FILE ATTACH ────────────────────────────────────────────
+function onFiles(inp){
+  Array.from(inp.files).forEach(f=>{
+    const isText=/\.(py|js|ts|json|csv|md|txt|html|css|xml|java|c|cpp|sql)$/.test(f.name)||f.type.startsWith('text');
+    const rd=new FileReader();
+    rd.onload=e=>{
+      atts.push({name:f.name,size:fmtSz(f.size),text:isText?e.target.result:null});
+      renderChips();
+      document.getElementById('sb').classList.add('on');
+      toast('📎 '+f.name+' attached');
+    };
+    isText?rd.readAsText(f):rd.readAsDataURL(f);
+  });
+  inp.value='';
+}
+function renderChips(){
+  document.getElementById('achips').innerHTML=atts.map((a,i)=>`
+    <div class="achip">
+      <span>📄</span>
+      <span class="n" title="${esc(a.name)}">${esc(a.name)}</span>
+      <span class="s">${a.size}</span>
+      <button class="ax" onclick="delAtt(${i})">×</button>
+    </div>`).join('');
+}
+function delAtt(i){
+  atts.splice(i,1);renderChips();
+  if(!atts.length&&!document.getElementById('mi').value.trim())
+    document.getElementById('sb').classList.remove('on');
+}
+
+// ── VOICE ──────────────────────────────────────────────────
+function toggleVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('⚠ Voice needs Chrome browser');return;}
+  if(isRec){stopVoice();return;}
+  recog=new SR();recog.continuous=false;recog.interimResults=true;recog.lang='en-US';
+  recog.onstart=()=>{
+    isRec=true;
+    document.getElementById('vbtn').className='tbtn rec';
+    document.getElementById('vbtn').textContent='⏹ Listening…';
+    document.getElementById('vb').classList.add('on');
+  };
+  recog.onresult=e=>{
+    let tx='';for(let i=e.resultIndex;i<e.results.length;i++)tx+=e.results[i][0].transcript;
+    document.getElementById('mi').value=tx;
+    document.getElementById('vtxt').textContent='🎙 "'+tx+'"';
+    onIn(document.getElementById('mi'));
+  };
+  recog.onerror=e=>{stopVoice();toast('Voice error: '+e.error);};
+  recog.onend=()=>stopVoice();
+  recog.start();
+}
+function stopVoice(){
+  isRec=false;try{recog&&recog.stop();}catch(e){}
+  document.getElementById('vbtn').className='tbtn';
+  document.getElementById('vbtn').textContent='🎤 Voice';
+  document.getElementById('vb').classList.remove('on');
+}
+
+// ── CHAT ───────────────────────────────────────────────────
+function qs(txt){document.getElementById('mi').value=txt;send();}
+
+function newChat(){
+  sid='s'+Date.now();msgCount=0;atts=[];renderChips();
+  document.getElementById('mi').value='';
+  document.getElementById('msgs').innerHTML='';
+  document.getElementById('msgs').style.display='none';
+  document.getElementById('ws').style.display='flex';
+  document.getElementById('ty').classList.remove('on');
+  const el=document.createElement('div');
+  el.className='hi on';
+  el.innerHTML='<span>💬</span><span>New Conversation</span>';
+  document.querySelectorAll('.hi').forEach(h=>h.classList.remove('on'));
+  document.getElementById('hlist').prepend(el);
+  fetch('/clear/'+sid,{method:'POST'}).catch(()=>{});
+}
+
+async function send(){
+  const inp=document.getElementById('mi');
+  const txt=inp.value.trim();
+  if(!txt&&atts.length===0)return;
+
+  document.getElementById('ws').style.display='none';
+  document.getElementById('msgs').style.display='block';
+
+  if(msgCount===0){
+    const lbl=(txt||'File').slice(0,34)+(txt.length>34?'…':'');
+    const a=document.querySelector('.hi.on span:last-child');
+    if(a)a.textContent=lbl;
+  }
+  msgCount++;
+
+  const userTxt=txt, userAtts=[...atts];
+  inp.value='';inp.style.height='auto';
+  atts=[];renderChips();
+  document.getElementById('sb').classList.remove('on');
+
+  addUserMsg(userTxt,userAtts);
+  document.getElementById('ty').classList.add('on');
+  scrollEnd();
+
+  // build payload
+  let payload=userTxt;
+  if(userAtts.length){
+    const fc=userAtts.map(a=>a.text?`\n\n[File: ${a.name}]\n${a.text.slice(0,800)}`:`\n[Attached file: ${a.name}]`).join('');
+    payload=(userTxt||'Analyze this file:')+fc;
+  }
+
+  try{
+    const res=await fetch('/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:payload||'Hello',session_id:sid})
+    });
+    const data=await res.json();
+    document.getElementById('ty').classList.remove('on');
+    addAIMsg(data.reply||"Sorry, I couldn't generate a response.");
+  }catch(err){
+    document.getElementById('ty').classList.remove('on');
+    addAIMsg('⚠️ **Cannot reach backend.** Make sure you ran:\n```\npython backend.py\n```\nThen open http://localhost:8000');
+  }
+}
+
+function addUserMsg(txt,userAtts){
+  const m=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='mrow';
+  const chips=userAtts.map(a=>`<div class="fchip"><span>📄</span><span class="fchip-n">${esc(a.name)}</span><span class="fchip-s">${a.size}</span></div>`).join('');
+  d.innerHTML=`
+    <div class="mhd"><div class="mav u">👤</div><span class="mwho">You</span><span class="mts">${now()}</span></div>
+    <div class="mbody ub">${chips}${txt?'<p>'+esc(txt)+'</p>':''}</div>`;
+  m.appendChild(d);scrollEnd();
+}
+
+let aiMsgId=0;
+function addAIMsg(txt){
+  const m=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='mrow';
+  const id='ai'+(++aiMsgId);
+  d.innerHTML=`
+    <div class="mhd"><div class="mav a">✦</div><span class="mwho">NovaMind</span><span class="mts">${now()}</span></div>
+    <div class="mbody" id="${id}">${fmt(txt)}</div>
+    <div class="macts">
+      <button class="ab" onclick="copyMsg('${id}',this)">📋 Copy</button>
+      <button class="ab" onclick="readMsg('${id}',this)">🔊 Read</button>
+      <button class="ab" onclick="likeMsg(this,true)">👍</button>
+      <button class="ab" onclick="likeMsg(this,false)">👎</button>
+    </div>`;
+  m.appendChild(d);scrollEnd();
+}
+
+function copyMsg(id,btn){
+  navigator.clipboard.writeText(document.getElementById(id).innerText);
+  btn.textContent='✓ Copied';btn.style.color='var(--green)';
+  setTimeout(()=>{btn.textContent='📋 Copy';btn.style.color='';},2000);
+}
+function readMsg(id,btn){
+  if(!('speechSynthesis' in window)){toast('TTS not supported in this browser');return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(document.getElementById(id).innerText);
+  u.rate=0.95;window.speechSynthesis.speak(u);
+  btn.textContent='🔊 Speaking…';
+  u.onend=()=>btn.textContent='🔊 Read';
+}
+function likeMsg(btn,good){
+  btn.className='ab '+(good?'good':'bad');
+  btn.textContent=good?'👍 Thanks':'👎 Sorry';
+  toast(good?'Thanks for the feedback!':'We\'ll work to improve!');
+}
+</script>
+</body>
+</html>
