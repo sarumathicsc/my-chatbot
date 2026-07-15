@@ -1,87 +1,111 @@
-# ✦ NovaMind AI — ChatGPT-style Chatbot
+# NovaMind AI - Intelligent Chatbot
 
-A full ChatGPT-style AI chatbot powered by transformer models. Runs locally in VS Code and can be deployed online.
+## Overview
+
+NovaMind AI is a web-based chatbot application developed using Python and HTML. It provides users with an interactive conversational interface and demonstrates the fundamentals of chatbot development, backend integration, and web application design.
+
+This project was built to explore conversational AI concepts and strengthen my understanding of Python-based backend development.
 
 ---
 
-## 🚀 Quick Start (5 steps)
+## Features
 
-### Step 1 — Install Python
-Download from https://python.org (check ✅ "Add to PATH" during install)
+- Interactive chatbot interface
+- Real-time user interaction
+- Lightweight web application
+- Easy-to-use interface
+- Python backend integration
 
-### Step 2 — Open this folder in VS Code
-File → Open Folder → select the `my-chatbot` folder
+---
 
-### Step 3 — Open Terminal in VS Code
-Press `Ctrl + `` ` (backtick) or go to View → Terminal
+## Tech Stack
 
-### Step 4 — Install dependencies
+### Frontend
+- HTML
+- CSS
+
+### Backend
+- Python
+
+### Tools
+- Git
+- GitHub
+
+---
+
+## Project Structure
+
+```
+my-chatbot/
+│
+├── backend.py
+├── index.html
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+---
+
+## Installation
+
+### Clone the repository
+
+```bash
+git clone https://github.com/sarumathicsc/my-chatbot.git
+```
+
+### Navigate to the project
+
+```bash
+cd my-chatbot
+```
+
+### Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
-> ⚠️ This downloads ~2GB (PyTorch + model). Takes 5–15 min on first run.
 
-### Step 5 — Run the app
+### Run the application
+
 ```bash
 python backend.py
 ```
 
-Then open your browser and go to: **http://localhost:8000** 🎉
+Open the application in your browser and start interacting with the chatbot.
 
 ---
 
-## 📁 File Structure
+## Learning Outcomes
 
-```
-my-chatbot/
-├── index.html        # 💬 Chat UI (ChatGPT-style interface)
-├── backend.py        # 🤖 Python AI backend server
-├── requirements.txt  # 📦 Dependencies
-└── README.md         # 📖 This file
-```
+This project helped me gain practical experience in:
 
----
-
-## 🔄 Switching AI Models
-
-In the app, click the model name at the top to switch between:
-
-| Model | Quality | RAM needed |
-|-------|---------|-----------|
-| DialoGPT-medium | Good | ~2GB |
-| DialoGPT-large | Better | ~4GB |
-| Mistral-7B | Best | ~16GB |
+- Python programming
+- Backend development
+- Building chatbot workflows
+- Frontend and backend integration
+- Version control using Git and GitHub
 
 ---
 
-## 🌐 Deploy Online (Free)
+## Future Enhancements
 
-### Option A — Hugging Face Spaces (Recommended)
-1. Go to https://huggingface.co → Create account
-2. New Space → SDK: **Docker** or **Gradio**
-3. Upload all files
-4. It builds and runs automatically!
-
-### Option B — Render.com
-1. Push code to GitHub
-2. Go to https://render.com → New Web Service
-3. Connect your GitHub repo
-4. Start command: `python backend.py`
+- User authentication
+- Conversation history
+- Voice input support
+- Multi-language responses
+- Integration with Large Language Models (LLMs)
+- Cloud deployment
 
 ---
 
-## 🛠 Troubleshooting
+## Author
 
-| Problem | Fix |
-|---------|-----|
-| `pip not found` | Reinstall Python, check "Add to PATH" |
-| `ModuleNotFoundError` | Run `pip install -r requirements.txt` again |
-| Slow first response | Model is downloading, wait 2-5 min |
-| Port 8000 in use | Change port in backend.py: `port=8001` |
+**Sarumathi H**
 
----
+B.Tech Artificial Intelligence & Data Science
 
-## 💡 Tips
-- First launch downloads the AI model (~1-2GB). Subsequent launches are fast.
-- The chat remembers context within a session. Click "New Chat" to reset.
-- All conversations stay on your computer — nothing is sent to external servers.
+GitHub: https://github.com/sarumathicsc
+
+LinkedIn: https://www.linkedin.com/in/sarumathi0710
